@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   AppBar, Toolbar, Typography, Container, Box, Paper, Button,
-  Chip, Stack, Avatar, Menu, MenuItem,
+  Chip, Stack, Avatar, Menu, MenuItem, IconButton, useMediaQuery,
 } from '@mui/material'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import SchoolIcon from '@mui/icons-material/School'
@@ -25,6 +25,7 @@ export default function App() {
   const [plans, setPlans] = useState(() => loadPlans(plansKey(getSessionUser())))
   const [authOpen, setAuthOpen] = useState(false)
   const [menuAnchor, setMenuAnchor] = useState(null)
+  const isSmall = useMediaQuery('(max-width:600px)')
 
   useEffect(() => {
     document.title = 'Timetable Planner — Personal Timetable & Clash Detection'
@@ -59,13 +60,13 @@ export default function App() {
   return (
     <Box sx={{ minHeight: '100vh', pb: 4 }}>
       <AppBar position="sticky" elevation={1}>
-        <Toolbar sx={{ gap: 2 }}>
+        <Toolbar sx={{ gap: { xs: 1, sm: 2 }, px: { xs: 1.5, sm: 3 } }}>
           <CalendarMonthIcon />
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Typography variant="h6" component="h1" sx={{ lineHeight: 1.2 }}>
               Timetable Planner
             </Typography>
-            <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.2 }}>
+            <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.2, display: { xs: 'none', sm: 'block' } }}>
               Pick sections, see your week, catch clashes before the term starts.
             </Typography>
           </Box>
@@ -76,16 +77,22 @@ export default function App() {
             sx={{ fontWeight: 700, bgcolor: 'white', color: stats.clashes === 0 ? 'success.main' : 'error.main' }}
           />
           {Object.keys(selection).length > 0 && (
-            <Button
-              color="inherit"
-              variant="outlined"
-              size="small"
-              startIcon={<DeleteSweepIcon />}
-              onClick={clearAll}
-              sx={{ borderColor: 'rgba(255,255,255,0.5)' }}
-            >
-              Clear all
-            </Button>
+            isSmall ? (
+              <IconButton color="inherit" size="small" onClick={clearAll} title="Clear all">
+                <DeleteSweepIcon />
+              </IconButton>
+            ) : (
+              <Button
+                color="inherit"
+                variant="outlined"
+                size="small"
+                startIcon={<DeleteSweepIcon />}
+                onClick={clearAll}
+                sx={{ borderColor: 'rgba(255,255,255,0.5)' }}
+              >
+                Clear all
+              </Button>
+            )
           )}
           {user ? (
             <>
@@ -96,7 +103,7 @@ export default function App() {
                 onClick={(e) => setMenuAnchor(e.currentTarget)}
                 sx={{ textTransform: 'none' }}
               >
-                {user.name}
+                <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{user.name}</Box>
               </Button>
               <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
                 <MenuItem disabled>{user.email}</MenuItem>
@@ -111,6 +118,10 @@ export default function App() {
                 </MenuItem>
               </Menu>
             </>
+          ) : isSmall ? (
+            <IconButton color="inherit" size="small" onClick={() => setAuthOpen(true)} title="Log in / Sign up">
+              <LoginIcon />
+            </IconButton>
           ) : (
             <Button
               color="inherit"
