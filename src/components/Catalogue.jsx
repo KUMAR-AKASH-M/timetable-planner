@@ -2,13 +2,15 @@ import { useState } from 'react'
 import {
   Box, Typography, TextField, Card, CardContent, Chip, Button,
   List, ListItem, ListItemText, Divider, InputAdornment,
+  FormControlLabel, Switch,
 } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import { COURSES } from '../data/catalogue.js'
-import { fmtRange } from '../lib/schedule.js'
+import { fmtRange, sectionFits } from '../lib/schedule.js'
 
 export default function Catalogue({ selection, onSelect, onRemove }) {
   const [query, setQuery] = useState('')
+  const [fitOnly, setFitOnly] = useState(false)
   const q = query.trim().toLowerCase()
   const visible = COURSES.filter(
     (c) =>
@@ -16,6 +18,13 @@ export default function Catalogue({ selection, onSelect, onRemove }) {
       c.code.toLowerCase().includes(q) ||
       c.title.toLowerCase().includes(q),
   )
+  const hasPicks = Object.keys(selection).length > 0
+  const hiddenCount = fitOnly && hasPicks
+    ? visible.reduce(
+        (sum, c) => sum + c.sections.filter((s) => !sectionFits(selection, c.id, s.id)).length,
+        0,
+      )
+    : 0
 
   return (
     <Box>
@@ -33,13 +42,38 @@ export default function Catalogue({ selection, onSelect, onRemove }) {
         }}
         sx={{ mb: 1 }}
       />
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         {visible.length} of {COURSES.length} courses
       </Typography>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={fitOnly}
+            onChange={(e) => setFitOnly(e.target.checked)}
+            disabled={!hasPicks}
+          />
+        }
+        label="Only sections that fit my picks"
+        sx={{ mb: 1 }}
+      />
+      {hiddenCount > 0 && (
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Hiding {hiddenCount} section{hiddenCount > 1 ? 's' : ''} that would clash with your picks.
+        </Typography>
+      )}
+      {!hasPicks && (
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Pick a section first — then this filter can hide anything that clashes with it.
+        </Typography>
+      )}
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {visible.map((course) => {
           const selectedSection = selection[course.id]
+          const sections = fitOnly
+            ? course.sections.filter((s) => sectionFits(selection, course.id, s.id))
+            : course.sections
+          if (sections.length === 0) return null
           return (
             <Card key={course.id} variant="outlined">
               <CardContent sx={{ '&:last-child': { pb: 2 } }}>
@@ -55,7 +89,7 @@ export default function Catalogue({ selection, onSelect, onRemove }) {
                   </Box>
                 </Box>
                 <List dense disablePadding>
-                  {course.sections.map((section, idx) => {
+                  {sections.map((section, idx) => {
                     const isSelected = selectedSection === section.id
                     return (
                       <Box key={section.id}>

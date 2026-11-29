@@ -127,6 +127,54 @@ export function findGaps(selection) {
   return gaps
 }
 
+// Would picking this section clash with the other selected courses?
+// Switching sections within the same course replaces it, so only other
+// courses count. The currently selected section always "fits" itself.
+export function sectionFits(selection, courseId, sectionId) {
+  if (selection[courseId] === sectionId) return true
+  const candidate = { ...selection, [courseId]: sectionId }
+  return !findClashes(candidate).some(
+    (c) => c.a.courseId === courseId || c.b.courseId === courseId,
+  )
+}
+
+// Lay out one day's blocks side by side where they overlap (calendar style).
+// Returns each slot with `col` (0-based) and `cols` (columns in its overlap
+// group). Non-overlapping slots get col 0, cols 1 — full width.
+export function layoutDaySlots(daySlots) {
+  const sorted = [...daySlots].sort(
+    (a, b) => a.startMin - b.startMin || b.endMin - a.endMin,
+  )
+  const placed = []
+  let cluster = []
+  let clusterEnd = -1
+  const flushCluster = () => {
+    if (cluster.length === 0) return
+    const colEnds = []
+    const done = []
+    for (const s of cluster) {
+      let ci = colEnds.findIndex((end) => end <= s.startMin)
+      if (ci === -1) {
+        colEnds.push(s.endMin)
+        ci = colEnds.length - 1
+      } else {
+        colEnds[ci] = s.endMin
+      }
+      done.push({ ...s, col: ci })
+    }
+    for (const d of done) placed.push({ ...d, cols: colEnds.length })
+    cluster = []
+    clusterEnd = -1
+  }
+  for (const s of sorted) {
+    if (cluster.length > 0 && s.startMin >= clusterEnd) flushCluster()
+    cluster.push(s)
+    clusterEnd = Math.max(clusterEnd, s.endMin)
+  }
+  flushCluster()
+  return placed
+}
+
 export function planStats(selection) {
   const slots = selectedSlots(selection)
   const courses = Object.keys(selection).length

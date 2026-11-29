@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   AppBar, Toolbar, Typography, Container, Box, Paper, Button,
-  Chip, Stack,
+  Chip, Stack, Avatar, Menu, MenuItem,
 } from '@mui/material'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import SchoolIcon from '@mui/icons-material/School'
@@ -9,19 +9,31 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep'
+import LoginIcon from '@mui/icons-material/Login'
+import LogoutIcon from '@mui/icons-material/Logout'
 import Catalogue from './components/Catalogue.jsx'
 import TimetableGrid from './components/TimetableGrid.jsx'
 import ClashPanel from './components/ClashPanel.jsx'
 import PlanManager, { loadPlans } from './components/PlanManager.jsx'
+import AuthDialog from './components/AuthDialog.jsx'
 import { planStats } from './lib/schedule.js'
+import { getSessionUser, logOut, plansKey } from './lib/auth.js'
 
 export default function App() {
   const [selection, setSelection] = useState({})
-  const [plans, setPlans] = useState(() => loadPlans())
+  const [user, setUser] = useState(() => getSessionUser())
+  const [plans, setPlans] = useState(() => loadPlans(plansKey(getSessionUser())))
+  const [authOpen, setAuthOpen] = useState(false)
+  const [menuAnchor, setMenuAnchor] = useState(null)
 
   useEffect(() => {
     document.title = 'Timetable Planner — Personal Timetable & Clash Detection'
   }, [])
+
+  // Saved plans belong to the logged-in account — reload them on login/logout.
+  useEffect(() => {
+    setPlans(loadPlans(plansKey(user)))
+  }, [user])
 
   const select = (courseId, sectionId) =>
     setSelection((prev) => ({ ...prev, [courseId]: sectionId }))
@@ -49,7 +61,7 @@ export default function App() {
       <AppBar position="sticky" elevation={1}>
         <Toolbar sx={{ gap: 2 }}>
           <CalendarMonthIcon />
-          <Box sx={{ flexGrow: 1 }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Typography variant="h6" component="h1" sx={{ lineHeight: 1.2 }}>
               Timetable Planner
             </Typography>
@@ -75,8 +87,53 @@ export default function App() {
               Clear all
             </Button>
           )}
+          {user ? (
+            <>
+              <Button
+                color="inherit"
+                size="small"
+                startIcon={<Avatar sx={{ width: 24, height: 24, bgcolor: 'secondary.main', fontSize: '0.8rem' }}>{user.name[0]?.toUpperCase()}</Avatar>}
+                onClick={(e) => setMenuAnchor(e.currentTarget)}
+                sx={{ textTransform: 'none' }}
+              >
+                {user.name}
+              </Button>
+              <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
+                <MenuItem disabled>{user.email}</MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    setMenuAnchor(null)
+                    logOut()
+                    setUser(null)
+                  }}
+                >
+                  <LogoutIcon fontSize="small" sx={{ mr: 1 }} /> Log out
+                </MenuItem>
+              </Menu>
+            </>
+          ) : (
+            <Button
+              color="inherit"
+              variant="outlined"
+              size="small"
+              startIcon={<LoginIcon />}
+              onClick={() => setAuthOpen(true)}
+              sx={{ borderColor: 'rgba(255,255,255,0.5)' }}
+            >
+              Log in / Sign up
+            </Button>
+          )}
         </Toolbar>
       </AppBar>
+
+      <AuthDialog
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthed={(u) => {
+          setUser(u)
+          setAuthOpen(false)
+        }}
+      />
 
       <Container maxWidth="xl" sx={{ mt: 3 }}>
         <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap' }}>
@@ -102,6 +159,7 @@ export default function App() {
                 onLoad={setSelection}
                 plans={plans}
                 setPlans={setPlans}
+                user={user}
               />
             </Box>
           </Box>
@@ -110,7 +168,9 @@ export default function App() {
         <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
           Sample catalogue: 10 courses, 22 sections. Swap in your own college’s data by
           editing <code>src/data/catalogue.js</code> — same shape, no code changes needed.
-          Plans are saved in your browser (localStorage).
+          {user
+            ? ` Signed in as ${user.name} — your saved plans belong to your account.`
+            : ' Log in to keep your saved plans under your own account.'}
         </Typography>
       </Container>
     </Box>

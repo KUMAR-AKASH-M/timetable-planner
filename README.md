@@ -55,4 +55,4 @@ alternatives all work off that data.
 
 ## Tech
 
-React 18 + Vite. No backend, no database — everything runs in the browser.
+React 18 + Vite + Material UI (MUI v9). No backend, no database — everything runs in the browser.

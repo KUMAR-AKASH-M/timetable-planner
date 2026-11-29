@@ -7,33 +7,33 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete'
 import UploadIcon from '@mui/icons-material/Upload'
 import { planStats } from '../lib/schedule.js'
+import { plansKey } from '../lib/auth.js'
 
-const STORAGE_KEY = 'timetable-planner-plans'
-
-export function loadPlans() {
+export function loadPlans(key = 'timetable-planner-plans') {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    return JSON.parse(localStorage.getItem(key) ?? '[]')
   } catch {
     return []
   }
 }
 
-export default function PlanManager({ selection, onLoad, plans, setPlans }) {
+export default function PlanManager({ selection, onLoad, plans, setPlans, user }) {
   const [name, setName] = useState('')
   const [compareA, setCompareA] = useState('')
   const [compareB, setCompareB] = useState('')
+  const key = plansKey(user)
 
   function savePlan() {
     const label = name.trim() || `Plan ${plans.length + 1}`
     const next = [...plans, { id: Date.now().toString(), name: label, selection }]
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    localStorage.setItem(key, JSON.stringify(next))
     setPlans(next)
     setName('')
   }
 
   function deletePlan(id) {
     const next = plans.filter((p) => p.id !== id)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    localStorage.setItem(key, JSON.stringify(next))
     setPlans(next)
     if (compareA === id) setCompareA('')
     if (compareB === id) setCompareB('')
