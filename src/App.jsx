@@ -166,7 +166,7 @@ export default function App() {
         </Box>
 
         <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
-          Sample catalogue: 10 courses, 22 sections. Swap in your own college’s data by
+          Sample catalogue: 10 courses, 23 sections. Swap in your own college’s data by
           editing <code>src/data/catalogue.js</code> — same shape, no code changes needed.
           {user
             ? ` Signed in as ${user.name} — your saved plans belong to your account.`

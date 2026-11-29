@@ -71,17 +71,35 @@ export default function TimetableGrid({ selection, onRemove }) {
                     }}
                     title={`${s.courseCode} ${s.sectionLabel} — ${s.instructor}, ${s.venue}`}
                   >
-                    <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', lineHeight: 1.2 }}>
-                      {s.courseCode}
-                    </Typography>
-                    <Typography variant="caption" sx={{ lineHeight: 1.2 }}>
-                      {s.type} · {s.venue}
-                    </Typography>
-                    <Typography variant="caption" sx={{ lineHeight: 1.2 }}>
-                      {toLabel(s.startMin)}–{toLabel(s.endMin)}
-                    </Typography>
-                    {clashing && (
-                      <Chip label="CLASH" color="error" size="small" sx={{ mt: 0.5, height: 18, fontSize: '0.65rem', fontWeight: 800, alignSelf: 'flex-start' }} />
+                    {s.cols > 1 ? (
+                      <>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', lineHeight: 1.2 }}>
+                            {s.courseCode}
+                          </Typography>
+                          {clashing && (
+                            <Chip label="CLASH" color="error" size="small" sx={{ height: 16, fontSize: '0.6rem', fontWeight: 800 }} />
+                          )}
+                        </Box>
+                        <Typography variant="caption" sx={{ lineHeight: 1.2 }}>
+                          {toLabel(s.startMin)}–{toLabel(s.endMin)}
+                        </Typography>
+                      </>
+                    ) : (
+                      <>
+                        <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', lineHeight: 1.2 }}>
+                          {s.courseCode}
+                        </Typography>
+                        <Typography variant="caption" sx={{ lineHeight: 1.2 }}>
+                          {s.type} · {s.venue}
+                        </Typography>
+                        <Typography variant="caption" sx={{ lineHeight: 1.2 }}>
+                          {toLabel(s.startMin)}–{toLabel(s.endMin)}
+                        </Typography>
+                        {clashing && (
+                          <Chip label="CLASH" color="error" size="small" sx={{ mt: 0.5, height: 18, fontSize: '0.65rem', fontWeight: 800, alignSelf: 'flex-start' }} />
+                        )}
+                      </>
                     )}
                     <IconButton
                       size="small"

@@ -9,7 +9,7 @@ listed, alternative sections suggested, and multiple plans saved and compared.
 
 ## Features
 
-- **Course catalogue** — 10 courses, 22 sections with slots, venues and
+- **Course catalogue** — 10 courses, 23 sections with slots, venues and
   instructors; search by code or title
 - **Weekly timetable grid** — Mon–Sat, 8:00 AM–6:00 PM; one section per
   course, switch or remove anytime
