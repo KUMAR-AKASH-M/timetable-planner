@@ -1,3 +1,8 @@
+import {
+  Box, Typography, Paper, Alert, List, ListItem, ListItemText,
+  Button, Divider,
+} from '@mui/material'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { findClashes, suggestAlternatives, findGaps, fmtRange, toLabel } from '../lib/schedule.js'
 
 export default function ClashPanel({ selection, onSelect }) {
@@ -6,32 +11,31 @@ export default function ClashPanel({ selection, onSelect }) {
   const clashedCourses = [...new Set(clashes.flatMap((c) => [c.a.courseId, c.b.courseId]))]
 
   return (
-    <section className="panel">
-      <h2>Clashes &amp; gaps</h2>
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Typography variant="h6" gutterBottom>Clashes &amp; gaps</Typography>
 
       {clashes.length === 0 ? (
-        <p className="ok">✓ No clashes — every selected section fits.</p>
+        <Alert severity="success" icon={<CheckCircleIcon />} sx={{ mb: 2 }}>
+          No clashes — every selected section fits.
+        </Alert>
       ) : (
         <>
-          <p className="warn">
-            ⚠ {clashes.length} clash{clashes.length > 1 ? 'es' : ''} — two classes at the same time:
-          </p>
-          <ul className="clash-list">
+          <Alert severity="warning" sx={{ mb: 1 }}>
+            {clashes.length} clash{clashes.length > 1 ? 'es' : ''} — two classes at the same time
+          </Alert>
+          <List dense>
             {clashes.map((c, i) => (
-              <li key={i}>
-                <strong>{c.a.courseCode}</strong> {c.a.sectionLabel} vs{' '}
-                <strong>{c.b.courseCode}</strong> {c.b.sectionLabel}
-                <br />
-                <span className="muted">
-                  {c.a.day} {fmtRange(
+              <ListItem key={i} sx={{ bgcolor: '#fef2f2', borderRadius: 2, mb: 1 }}>
+                <ListItemText
+                  primary={`${c.a.courseCode} ${c.a.sectionLabel} vs ${c.b.courseCode} ${c.b.sectionLabel}`}
+                  secondary={`${c.a.day} ${fmtRange(
                     c.a.startMin < c.b.startMin ? c.a.start : c.b.start,
                     c.a.endMin > c.b.endMin ? c.a.end : c.b.end,
-                  )}{' '}
-                  · {c.a.venue} / {c.b.venue}
-                </span>
-              </li>
+                  )} · ${c.a.venue} / ${c.b.venue}`}
+                />
+              </ListItem>
             ))}
-          </ul>
+          </List>
 
           {clashedCourses.map((courseId) => {
             const alts = suggestAlternatives(selection, courseId)
@@ -39,58 +43,61 @@ export default function ClashPanel({ selection, onSelect }) {
               .flatMap((c) => [c.a, c.b])
               .find((s) => s.courseId === courseId)
             return (
-              <div key={courseId} className="alt-box">
-                <h3>Alternatives for {course.courseCode}</h3>
+              <Box key={courseId} sx={{ bgcolor: 'primary.50', borderRadius: 2, p: 1.5, mb: 1.5 }}>
+                <Typography variant="subtitle2" gutterBottom>
+                  Alternatives for {course.courseCode}
+                </Typography>
                 {alts.length === 0 ? (
-                  <p className="muted">
+                  <Typography variant="body2" color="text.secondary">
                     No other section of {course.courseCode} avoids the clash — try moving a
                     different course instead.
-                  </p>
+                  </Typography>
                 ) : (
-                  <ul className="alt-list">
+                  <List dense disablePadding>
                     {alts.map((section) => (
-                      <li key={section.id}>
-                        <div>
-                          <strong>{section.label}</strong> — {section.instructor}
-                          <br />
-                          <span className="muted">
-                            {section.slots
-                              .map((s) => `${s.day} ${fmtRange(s.start, s.end)} · ${s.venue}`)
-                              .join(' · ')}
-                          </span>
-                        </div>
-                        <button
-                          className="btn btn-primary"
-                          onClick={() => onSelect(courseId, section.id)}
-                        >
-                          Switch
-                        </button>
-                      </li>
+                      <ListItem
+                        key={section.id}
+                        disableGutters
+                        secondaryAction={
+                          <Button size="small" variant="contained" onClick={() => onSelect(courseId, section.id)}>
+                            Switch
+                          </Button>
+                        }
+                      >
+                        <ListItemText
+                          primary={`${section.label} — ${section.instructor}`}
+                          secondary={section.slots
+                            .map((s) => `${s.day} ${fmtRange(s.start, s.end)} · ${s.venue}`)
+                            .join(' · ')}
+                        />
+                      </ListItem>
                     ))}
-                  </ul>
+                  </List>
                 )}
-              </div>
+              </Box>
             )
           })}
         </>
       )}
 
-      <h3>Free gaps</h3>
+      <Divider sx={{ my: 2 }} />
+      <Typography variant="subtitle1" sx={{ fontWeight: 700 }} gutterBottom>Free gaps</Typography>
       {gaps.length === 0 ? (
-        <p className="muted">No gaps of an hour or more.</p>
+        <Typography variant="body2" color="text.secondary">No gaps of an hour or more.</Typography>
       ) : (
-        <ul className="gap-list">
+        <List dense disablePadding>
           {gaps.map((g, i) => (
-            <li key={i}>
-              {g.wholeDay ? (
-                <><strong>{g.day}</strong> — whole day free</>
-              ) : (
-                <><strong>{g.day}</strong> {toLabel(g.startMin)}–{toLabel(g.endMin)} · {((g.endMin - g.startMin) / 60).toFixed(0)}h free</>
-              )}
-            </li>
+            <ListItem key={i} disableGutters disablePadding>
+              <ListItemText
+                primary={g.wholeDay
+                  ? `${g.day} — whole day free`
+                  : `${g.day} ${toLabel(g.startMin)}–${toLabel(g.endMin)} · ${((g.endMin - g.startMin) / 60).toFixed(0)}h free`}
+                primaryTypographyProps={{ variant: 'body2' }}
+              />
+            </ListItem>
           ))}
-        </ul>
+        </List>
       )}
-    </section>
+    </Paper>
   )
 }

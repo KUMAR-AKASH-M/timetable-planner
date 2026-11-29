@@ -1,4 +1,14 @@
 import { useEffect, useState } from 'react'
+import {
+  AppBar, Toolbar, Typography, Container, Box, Paper, Button,
+  Chip, Stack,
+} from '@mui/material'
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
+import SchoolIcon from '@mui/icons-material/School'
+import AccessTimeIcon from '@mui/icons-material/AccessTime'
+import WarningAmberIcon from '@mui/icons-material/WarningAmber'
+import EventAvailableIcon from '@mui/icons-material/EventAvailable'
+import DeleteSweepIcon from '@mui/icons-material/DeleteSweep'
 import Catalogue from './components/Catalogue.jsx'
 import TimetableGrid from './components/TimetableGrid.jsx'
 import ClashPanel from './components/ClashPanel.jsx'
@@ -27,50 +37,82 @@ export default function App() {
 
   const stats = planStats(selection)
 
+  const statCards = [
+    { icon: <SchoolIcon color="primary" />, value: stats.courses, label: 'courses' },
+    { icon: <CalendarMonthIcon color="primary" />, value: stats.credits, label: 'credits' },
+    { icon: <AccessTimeIcon color="primary" />, value: `${stats.hours.toFixed(0)}h`, label: 'per week' },
+    { icon: <EventAvailableIcon color="primary" />, value: stats.freeDays, label: 'free days' },
+  ]
+
   return (
-    <div className="app">
-      <header className="app-header">
-        <div>
-          <h1>Timetable Planner</h1>
-          <p>Pick sections, see your week, catch clashes before the term starts.</p>
-        </div>
-        <div className="stats">
-          <div className="stat"><strong>{stats.courses}</strong><span>courses</span></div>
-          <div className="stat"><strong>{stats.credits}</strong><span>credits</span></div>
-          <div className="stat"><strong>{stats.hours.toFixed(0)}h</strong><span>per week</span></div>
-          <div className={`stat${stats.clashes > 0 ? ' stat-bad' : ' stat-good'}`}>
-            <strong>{stats.clashes}</strong><span>clashes</span>
-          </div>
-          <div className="stat"><strong>{stats.freeDays}</strong><span>free days</span></div>
+    <Box sx={{ minHeight: '100vh', pb: 4 }}>
+      <AppBar position="sticky" elevation={1}>
+        <Toolbar sx={{ gap: 2 }}>
+          <CalendarMonthIcon />
+          <Box sx={{ flexGrow: 1 }}>
+            <Typography variant="h6" component="h1" sx={{ lineHeight: 1.2 }}>
+              Timetable Planner
+            </Typography>
+            <Typography variant="body2" sx={{ opacity: 0.85, lineHeight: 1.2 }}>
+              Pick sections, see your week, catch clashes before the term starts.
+            </Typography>
+          </Box>
+          <Chip
+            label={stats.clashes === 0 ? 'No clashes' : `${stats.clashes} clash${stats.clashes > 1 ? 'es' : ''}`}
+            color={stats.clashes === 0 ? 'success' : 'error'}
+            icon={stats.clashes === 0 ? <EventAvailableIcon /> : <WarningAmberIcon />}
+            sx={{ fontWeight: 700, bgcolor: 'white', color: stats.clashes === 0 ? 'success.main' : 'error.main' }}
+          />
           {Object.keys(selection).length > 0 && (
-            <button className="btn btn-ghost" onClick={clearAll}>Clear all</button>
+            <Button
+              color="inherit"
+              variant="outlined"
+              size="small"
+              startIcon={<DeleteSweepIcon />}
+              onClick={clearAll}
+              sx={{ borderColor: 'rgba(255,255,255,0.5)' }}
+            >
+              Clear all
+            </Button>
           )}
-        </div>
-      </header>
+        </Toolbar>
+      </AppBar>
 
-      <main className="layout">
-        <Catalogue selection={selection} onSelect={select} onRemove={remove} />
-        <div className="main-col">
-          <TimetableGrid selection={selection} onRemove={remove} />
-          <div className="side-panels">
-            <ClashPanel selection={selection} onSelect={select} />
-            <PlanManager
-              selection={selection}
-              onLoad={setSelection}
-              plans={plans}
-              setPlans={setPlans}
-            />
-          </div>
-        </div>
-      </main>
+      <Container maxWidth="xl" sx={{ mt: 3 }}>
+        <Stack direction="row" spacing={2} sx={{ mb: 3, flexWrap: 'wrap' }}>
+          {statCards.map((s) => (
+            <Paper key={s.label} elevation={0} sx={{ px: 2.5, py: 1.5, display: 'flex', alignItems: 'center', gap: 1.5, border: '1px solid', borderColor: 'divider' }}>
+              {s.icon}
+              <Box>
+                <Typography variant="h6" sx={{ lineHeight: 1 }}>{s.value}</Typography>
+                <Typography variant="caption" color="text.secondary">{s.label}</Typography>
+              </Box>
+            </Paper>
+          ))}
+        </Stack>
 
-      <footer className="app-footer">
-        <p>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '360px 1fr' }, gap: 3, alignItems: 'start' }}>
+          <Catalogue selection={selection} onSelect={select} onRemove={remove} />
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            <TimetableGrid selection={selection} onRemove={remove} />
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, alignItems: 'start' }}>
+              <ClashPanel selection={selection} onSelect={select} />
+              <PlanManager
+                selection={selection}
+                onLoad={setSelection}
+                plans={plans}
+                setPlans={setPlans}
+              />
+            </Box>
+          </Box>
+        </Box>
+
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
           Sample catalogue: 10 courses, 22 sections. Swap in your own college’s data by
           editing <code>src/data/catalogue.js</code> — same shape, no code changes needed.
           Plans are saved in your browser (localStorage).
-        </p>
-      </footer>
-    </div>
+        </Typography>
+      </Container>
+    </Box>
   )
 }

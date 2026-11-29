@@ -1,4 +1,11 @@
 import { useState } from 'react'
+import {
+  Box, Typography, Paper, TextField, Button, List, ListItem, ListItemText,
+  IconButton, FormControl, InputLabel, Select, MenuItem,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Divider,
+} from '@mui/material'
+import DeleteIcon from '@mui/icons-material/Delete'
+import UploadIcon from '@mui/icons-material/Upload'
 import { planStats } from '../lib/schedule.js'
 
 const STORAGE_KEY = 'timetable-planner-plans'
@@ -34,86 +41,110 @@ export default function PlanManager({ selection, onLoad, plans, setPlans }) {
 
   const planA = plans.find((p) => p.id === compareA)
   const planB = plans.find((p) => p.id === compareB)
+  const statsA = planA ? planStats(planA.selection) : null
+  const statsB = planB ? planStats(planB.selection) : null
 
   return (
-    <section className="panel">
-      <h2>Saved plans</h2>
-      <div className="save-row">
-        <input
-          type="text"
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Typography variant="h6" gutterBottom>Saved plans</Typography>
+      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+        <TextField
+          size="small"
+          fullWidth
           placeholder="Plan name — e.g. Morning heavy"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && savePlan()}
         />
-        <button className="btn btn-primary" onClick={savePlan} disabled={Object.keys(selection).length === 0}>
+        <Button variant="contained" onClick={savePlan} disabled={Object.keys(selection).length === 0}>
           Save current
-        </button>
-      </div>
+        </Button>
+      </Box>
 
       {plans.length === 0 ? (
-        <p className="muted">No saved plans yet. Build a timetable above, then save it here to compare options later.</p>
+        <Typography variant="body2" color="text.secondary">
+          No saved plans yet. Build a timetable above, then save it here to compare options later.
+        </Typography>
       ) : (
-        <ul className="plan-list">
+        <List dense disablePadding>
           {plans.map((plan) => {
             const stats = planStats(plan.selection)
             return (
-              <li key={plan.id}>
-                <div>
-                  <strong>{plan.name}</strong>
-                  <br />
-                  <span className="muted">
-                    {stats.courses} courses · {stats.credits} credits · {stats.hours.toFixed(0)}h/week ·{' '}
-                    {stats.clashes === 0 ? 'no clashes' : `${stats.clashes} clash${stats.clashes > 1 ? 'es' : ''}`}
-                  </span>
-                </div>
-                <div className="plan-actions">
-                  <button className="btn btn-ghost" onClick={() => onLoad(plan.selection)}>Load</button>
-                  <button className="btn btn-danger" onClick={() => deletePlan(plan.id)}>Delete</button>
-                </div>
-              </li>
+              <ListItem
+                key={plan.id}
+                disableGutters
+                sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 1, px: 1.5 }}
+                secondaryAction={
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    <IconButton size="small" title="Load plan" onClick={() => onLoad(plan.selection)}>
+                      <UploadIcon fontSize="small" />
+                    </IconButton>
+                    <IconButton size="small" title="Delete plan" color="error" onClick={() => deletePlan(plan.id)}>
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                }
+              >
+                <ListItemText
+                  primary={plan.name}
+                  secondary={`${stats.courses} courses · ${stats.credits} credits · ${stats.hours.toFixed(0)}h/week · ${stats.clashes === 0 ? 'no clashes' : `${stats.clashes} clash${stats.clashes > 1 ? 'es' : ''}`}`}
+                />
+              </ListItem>
             )
           })}
-        </ul>
+        </List>
       )}
 
       {plans.length >= 2 && (
-        <div className="compare-box">
-          <h3>Compare two plans</h3>
-          <div className="compare-selects">
-            <select value={compareA} onChange={(e) => setCompareA(e.target.value)}>
-              <option value="">Pick plan A…</option>
-              {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-            <select value={compareB} onChange={(e) => setCompareB(e.target.value)}>
-              <option value="">Pick plan B…</option>
-              {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </div>
+        <Box sx={{ mt: 2 }}>
+          <Divider sx={{ mb: 2 }} />
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }} gutterBottom>Compare two plans</Typography>
+          <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+            <FormControl fullWidth size="small">
+              <InputLabel>Plan A</InputLabel>
+              <Select value={compareA} label="Plan A" onChange={(e) => setCompareA(e.target.value)}>
+                <MenuItem value=""><em>Pick plan A…</em></MenuItem>
+                {plans.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
+              </Select>
+            </FormControl>
+            <FormControl fullWidth size="small">
+              <InputLabel>Plan B</InputLabel>
+              <Select value={compareB} label="Plan B" onChange={(e) => setCompareB(e.target.value)}>
+                <MenuItem value=""><em>Pick plan B…</em></MenuItem>
+                {plans.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
+              </Select>
+            </FormControl>
+          </Box>
           {planA && planB && (
-            <table className="compare-table">
-              <thead>
-                <tr><th></th><th>{planA.name}</th><th>{planB.name}</th></tr>
-              </thead>
-              <tbody>
-                {[
-                  ['Courses', planStats(planA.selection).courses, planStats(planB.selection).courses],
-                  ['Credits', planStats(planA.selection).credits, planStats(planB.selection).credits],
-                  ['Hours / week', planStats(planA.selection).hours.toFixed(1), planStats(planB.selection).hours.toFixed(1)],
-                  ['Clashes', planStats(planA.selection).clashes, planStats(planB.selection).clashes],
-                  ['Free days', planStats(planA.selection).freeDays, planStats(planB.selection).freeDays],
-                ].map(([label, a, b]) => (
-                  <tr key={label}>
-                    <td>{label}</td>
-                    <td className={label === 'Clashes' && a < b ? 'better' : ''}>{a}</td>
-                    <td className={label === 'Clashes' && b < a ? 'better' : ''}>{b}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell></TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{planA.name}</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>{planB.name}</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {[
+                    ['Courses', statsA.courses, statsB.courses],
+                    ['Credits', statsA.credits, statsB.credits],
+                    ['Hours / week', statsA.hours.toFixed(1), statsB.hours.toFixed(1)],
+                    ['Clashes', statsA.clashes, statsB.clashes],
+                    ['Free days', statsA.freeDays, statsB.freeDays],
+                  ].map(([label, a, b]) => (
+                    <TableRow key={label}>
+                      <TableCell>{label}</TableCell>
+                      <TableCell sx={label === 'Clashes' && a < b ? { bgcolor: '#dcfce7', fontWeight: 700 } : {}}>{a}</TableCell>
+                      <TableCell sx={label === 'Clashes' && b < a ? { bgcolor: '#dcfce7', fontWeight: 700 } : {}}>{b}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           )}
-        </div>
+        </Box>
       )}
-    </section>
+    </Paper>
   )
 }
