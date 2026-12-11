@@ -26,6 +26,10 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false)
   const [menuAnchor, setMenuAnchor] = useState(null)
   const isSmall = useMediaQuery('(max-width:600px)')
+  // Wide screens get a wider catalogue pane so the course cards can sit
+  // two-across instead of one long single column (that column was what
+  // made the page so tall). Below this width the layout is unchanged.
+  const wideCatalogue = useMediaQuery('(min-width:1360px)')
 
   useEffect(() => {
     document.title = 'Timetable Planner — Personal Timetable & Clash Detection'
@@ -159,8 +163,8 @@ export default function App() {
           ))}
         </Stack>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '360px 1fr' }, gap: 3, alignItems: 'start' }}>
-          <Catalogue selection={selection} onSelect={select} onRemove={remove} />
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: wideCatalogue ? '540px 1fr' : '360px 1fr' }, gap: 3, alignItems: 'start' }}>
+          <Catalogue selection={selection} onSelect={select} onRemove={remove} twoCol={wideCatalogue} />
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
             <TimetableGrid selection={selection} onRemove={remove} />
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, alignItems: 'start' }}>

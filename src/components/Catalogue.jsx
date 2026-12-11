@@ -8,7 +8,7 @@ import SearchIcon from '@mui/icons-material/Search'
 import { COURSES } from '../data/catalogue.js'
 import { fmtRange, sectionFits } from '../lib/schedule.js'
 
-export default function Catalogue({ selection, onSelect, onRemove }) {
+export default function Catalogue({ selection, onSelect, onRemove, twoCol }) {
   const [query, setQuery] = useState('')
   const [fitOnly, setFitOnly] = useState(false)
   const q = query.trim().toLowerCase()
@@ -67,7 +67,7 @@ export default function Catalogue({ selection, onSelect, onRemove }) {
         </Typography>
       )}
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: twoCol ? '1fr 1fr' : '1fr', gap: 2, alignItems: 'start' }}>
         {visible.map((course) => {
           const selectedSection = selection[course.id]
           const sections = fitOnly

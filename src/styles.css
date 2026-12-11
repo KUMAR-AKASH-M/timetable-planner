@@ -1,7 +1,7 @@
 /* Only the weekly grid needs custom CSS — everything else is Material UI. */
 
 .grid-wrap { overflow-x: auto; }
-.grid { display: grid; min-width: 760px; }
+.grid { display: grid; min-width: 740px; }
 .grid-corner { border-bottom: 1px solid #e2e8f0; }
 .grid-day-head { text-align: center; font-weight: 700; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
 .grid-times { position: relative; }
